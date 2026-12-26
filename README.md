@@ -157,7 +157,7 @@ npm run dev
 Open http://localhost:3000 and click **Run the agents**.
 
 - **Replay** (default) plays back a recorded run with the real timing of the parallel agents. Every number comes from the real engine.
-- **Live** runs the agents on the Claude API (`claude-opus-5-5` with tool use). Copy `.env.example` to `.env.local` and add an `ANTHROPIC_API_KEY`, and a Live toggle appears.
+- **Live** runs the agents on the Claude API (`claude-opus-5-5` with tool use). Copy `.env.example` to `.env.local` and add an `ANTHROPIC_API_KEY`, and a Live toggle appears. Live mode only works on localhost unless you set `ALLOW_PUBLIC_LIVE=1`.
 
 ## Project structure
 

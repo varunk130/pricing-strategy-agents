@@ -1,4 +1,6 @@
+import { isLiveAllowed } from "@/lib/requestGuard";
+
 export const dynamic = "force-dynamic";
-export function GET() {
-  return Response.json({ live: Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) });
+export function GET(req: Request) {
+  return Response.json({ live: isLiveAllowed(req) });
 }

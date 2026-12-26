@@ -2,21 +2,22 @@ import { runPipeline } from "@/lib/agents/pipeline";
 import { isPricingModel } from "@/lib/agents/tools";
 import { buildDemoScript, DEMO_GOAL } from "@/lib/demo";
 import type { RunEvent } from "@/lib/events";
+import { isLiveAllowed, isSameOrigin } from "@/lib/requestGuard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 600;
 
-const hasKey = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as {
-    mode?: "live" | "demo";
-    goal?: string;
+  if (!isSameOrigin(req)) return Response.json({ error: "Cross-origin requests are not allowed." }, { status: 403 });
+
+  const body = ((await req.json().catch(() => null)) ?? {}) as {
+    mode?: unknown;
+    goal?: unknown;
     startModel?: unknown;
   };
-  const goal = (body.goal ?? "").trim().slice(0, 500) || DEMO_GOAL;
-  const live = body.mode === "live" && hasKey();
+  const goal = (typeof body.goal === "string" ? body.goal : "").trim().slice(0, 500) || DEMO_GOAL;
+  const live = body.mode === "live" && isLiveAllowed(req);
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
