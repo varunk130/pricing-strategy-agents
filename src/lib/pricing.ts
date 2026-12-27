@@ -30,7 +30,8 @@ export interface AccountResult {
   oldArr: number;
   newListArr: number;
   year1Arr: number;
-  deltaPct: number; // year-1 vs current
+  deltaPct: number; // repriced contract vs current, at today's usage
+  fullBillPct: number; // the same, plus the usage growth billed next year. The cap does not limit this.
   uncappedDeltaPct: number;
   capped: boolean;
   statusQuoNextYear: number; // seat model after seat compression, churn-weighted
@@ -129,6 +130,7 @@ export function simulate(model: PricingModel, accounts: Account[] = ACCOUNTS): S
       newListArr: round(newListArr),
       year1Arr: round(year1Arr),
       deltaPct,
+      fullBillPct: (year1Arr + growth - a.arr) / a.arr,
       uncappedDeltaPct: (newListArr - a.arr) / a.arr,
       capped,
       statusQuoNextYear: round(statusQuoNextYear),
@@ -208,7 +210,7 @@ export const STARTER_MODEL: PricingModel = {
   migration: { year1IncreaseCapPct: 60, honorPriceProtection: false, keepDiscounts: true },
 };
 
-/** The model the agent team lands on in the recorded run (used by the case study). */
+/** The model the agent team lands on in the scripted walkthrough (used by the case study). */
 export const REFERENCE_MODEL: PricingModel = {
   name: "Relaya Flex",
   seatPrice: 600,

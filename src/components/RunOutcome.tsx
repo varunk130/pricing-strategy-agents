@@ -60,17 +60,18 @@ function scorecard(model: PricingModel | null): Check[] {
   if (!model) {
     return [
       { label: "Revenue retention", value: pct(base.summary.statusQuoNrr), sub: "on seats today", ok: false, target: "Goal: above 100%" },
-      { label: "Largest increase at renewal", value: "Not set", sub: "no new model yet", ok: null, target: "Goal: 15% or less" },
+      { label: "Largest price increase", value: "Not set", sub: "no new model yet", ok: null, target: "Goal: 15% or less" },
       { label: "Revenue at risk", value: "Not set", sub: "no new model yet", ok: null, target: "Goal: $0" },
       { label: "Contract price caps", value: "Not set", sub: "no new model yet", ok: null, target: "Goal: all honored" },
     ];
   }
   const s = base.summary;
   const maxInc = Math.max(...base.accounts.map((a) => a.deltaPct));
+  const maxBill = Math.max(...base.accounts.map((a) => a.fullBillPct));
   const honored = model.migration.honorPriceProtection;
   return [
     { label: "Revenue retention", value: pct(s.newModelNrr), sub: `vs ${pct(s.statusQuoNrr)} on seats`, ok: s.newModelNrr > 1, target: "Goal: above 100%" },
-    { label: "Largest increase at renewal", value: `+${pct(maxInc)}`, sub: `cap set at ${model.migration.year1IncreaseCapPct}%`, ok: maxInc <= 0.155, target: "Goal: 15% or less" },
+    { label: "Largest price increase", value: `+${pct(maxInc)}`, sub: `at today's usage. Up to +${pct(maxBill)} with usage growth`, ok: maxInc <= 0.155, target: "Goal: 15% or less" },
     { label: "Revenue at risk", value: usd(s.arrAtRisk), sub: s.counts.at_risk === 1 ? "1 customer likely to push back" : `${s.counts.at_risk} customers likely to push back`, ok: s.arrAtRisk < 500, target: "Goal: $0" },
     { label: "Contract price caps", value: honored ? "Honored" : "Broken", sub: honored ? "every contract respected" : "some caps exceeded", ok: honored, target: "Goal: all honored" },
   ];
@@ -200,8 +201,8 @@ export function RecommendationPanel({
               Move to {ms.model.name}: seats plus metered agent runs
             </h3>
             <p>
-              Revenue retention goes from <b>{pct(sim.statusQuoNrr)}</b> on seats to <b>{pct(sim.newModelNrr)}</b>. No customer pays more than{" "}
-              {ms.model.migration.year1IncreaseCapPct}% extra at renewal, every contract is honored, and no revenue is at risk.
+              Revenue retention goes from <b>{pct(sim.statusQuoNrr)}</b> on seats to <b>{pct(sim.newModelNrr)}</b>. At today&apos;s usage, no customer&apos;s price rises more than{" "}
+              {ms.model.migration.year1IncreaseCapPct}%, and contract price caps are applied. Bills can rise further as usage grows.
             </p>
           </div>
           <div className="verdict-actions">

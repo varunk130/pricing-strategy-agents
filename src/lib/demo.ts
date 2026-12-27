@@ -1,4 +1,5 @@
-// Replay mode: a recorded run of the agent team. Agents in the same phase run
+// Replay mode: a scripted walkthrough of the agent team, not a recording of a model.
+// The agents' choices and wording are written by hand; the figures come from the engine. Agents in the same phase run
 // on overlapping timelines, as they do live. Every number comes from the same
 // engine and tools the live agents call; only the agents' wording is scripted.
 import type { AgentId, RedTeamFinding, RolloutOutput, RunEvent } from "./events";
@@ -17,7 +18,7 @@ const short = (v: unknown, n = 260) => {
 };
 
 export const DEMO_GOAL =
-  "Stop losing revenue as seat counts fall. No customer pays more than 15% extra at their next renewal, and every contract is honored.";
+  "Stop losing revenue as seat counts fall. No price rises more than 15% at today's usage, and every contract price cap is applied.";
 
 /** One agent's timeline. `step` moves its clock forward, so lanes can overlap. */
 function lane(out: At[], agent: AgentId, start: number) {
@@ -185,7 +186,7 @@ export function buildDemoScript(goal: string): Timed[] {
   const recOut = {
     model: REFERENCE_MODEL,
     iterationLog: log,
-    rationale: `Retention rises from ${finalSim.statusQuoNrr} on seats to ${finalSim.newModelNrr}. No customer pays more than 15% extra at renewal and every contract cap is honored. ${finalSim.cappedAccounts} customers reach the new price over two renewals.`,
+    rationale: `Retention rises from ${finalSim.statusQuoNrr} on seats to ${finalSim.newModelNrr}. At today's usage no price rises more than 15%, and contract price caps are applied. Bills can rise further as usage grows. ${finalSim.cappedAccounts} customers reach the new price over two renewals.`,
   };
   ms.tool(600, "submit_recommendation", recOut);
   ms.add(200, { type: "agent_done", agent: "migration_simulator", output: recOut });
@@ -327,7 +328,7 @@ Plus **${fmt(m.seatPrice)} per seat per year**, down from $720. Current discount
 ## Impact on current customers
 - Revenue retention: **${s.newModelNrr}**, against ${s.statusQuoNrr} on seats
 - Year 1 ARR: **${usd(s.year1Arr)}**, from ${usd(s.currentArr)} today
-- ${s.counts.saves} customers pay less, ${s.counts.flat} stay within 5%, ${s.counts.increase + s.counts.at_risk} pay more, all capped at 15%
+- ${s.counts.saves} customers pay less, ${s.counts.flat} stay within 5%, ${s.counts.increase + s.counts.at_risk} pay more, with price increases capped at 15% at today's usage
 - ARR at risk: **${usd(s.arrAtRisk)}**. ${s.cappedAccounts} customers reach the new price over two renewals.
 
 ## Top risks

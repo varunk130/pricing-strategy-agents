@@ -32,7 +32,7 @@ export function useCaseNumbers() {
       seatsNext,
       usageNext,
       swing: usageNext - seatsNext,
-      atRisk: ref.arrAtRisk,
+      maxBill: Math.max(...simulate(REFERENCE_MODEL).accounts.map((a) => a.fullBillPct)),
       tierMix: ref.tierMix,
       capped: land.withPriceProtection,
       cappedArr: land.priceProtectionArr,
@@ -86,8 +86,8 @@ export function Hero({ n, onWatch }: { n: Nums; onWatch?: () => void }) {
             <div className="hero-stat-label">Next year revenue vs staying on seats</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-value num">{usdM(n.atRisk)}</div>
-            <div className="hero-stat-label">Revenue at risk at renewal</div>
+            <div className="hero-stat-value num">15% / {pct(n.maxBill)}</div>
+            <div className="hero-stat-label">Largest increase, price cap vs full bill with usage growth</div>
           </div>
           <div className="hero-stat">
             <div className="hero-stat-value num">8 agents</div>
@@ -325,7 +325,7 @@ export function Strategy({ n }: { n: Nums }) {
       call: "15% cap, honor every contract",
       callNote: "Keep negotiated discounts. Ramp the rest over two renewals.",
       impact: `+${pct(n.naiveMax)} → +15%`,
-      impactNote: `largest increase. ${n.naiveOver15} customers protected.`,
+      impactNote: `largest price increase, at today's usage. Usage growth adds to the bill.`,
       owner: "Contract Analyst, Migration Simulator",
       skill: "migration-and-grandfathering",
     },
