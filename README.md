@@ -4,9 +4,11 @@
 
 ![Case study](docs/hero.jpg)
 
-| Revenue retention | Next year revenue | Revenue at risk | Largest increase at renewal |
+| Revenue retention | Next year revenue | Largest price increase, at today's usage | Largest full bill increase, with usage growth |
 |:---:|:---:|:---:|:---:|
-| **81% → 120%** | **+$4.4M** on an $11.2M base | **$0** | **15%**, capped |
+| **81% → 120%** | **+$4.4M** on an $11.2M base | **15%**, capped | **86.5%** |
+
+> **What the 15% cap leaves out.** It limits the price change at today's usage. It does not limit what customers pay as their usage grows. Counting expected growth, 23 of the 36 fictional customers would pay over 15% more next year, and 9 would pay over 50% more. All results here are modeled on made-up company data. Run `npm run bill-check` to reproduce these figures.
 
 ---
 
@@ -14,7 +16,7 @@
 
 AI agents are doing work that used to need a person on a license. Customers who get the most value from an AI product now buy fewer seats, so per-seat revenue shrinks exactly where the product works best.
 
-This project is a working case study of the fix. A fictional company, Relaya, has 36 enterprise customers and $11.2M in ARR. On seats, revenue retention falls to 81%. The agents recommend a hybrid model, seats plus metered agent runs, that lifts retention to 120% while honoring every existing contract and capping any single customer's increase at 15%.
+This project is a working case study of the fix. A fictional company, Relaya, has 36 enterprise customers and $11.2M in ARR. On seats, revenue retention falls to 81%. The agents recommend a hybrid model, seats plus metered agent runs, that lifts retention to 120% while applying each contract's price cap and limiting price increases to 15% at today's usage. The full bill has no such limit.
 
 The output is what a pricing committee needs to say yes: a model, the evidence behind it, the objections procurement will raise, a rollout plan and a one-page memo.
 
@@ -67,14 +69,14 @@ A company with $100M ARR and the same mix would see roughly $39M a year.
 | **Value metric** | The unit the bill is based on | Ties revenue to the value customers get, so revenue grows when they succeed | Agent runs. Correlates 0.93 with net expansion, against 0.25 for seats | Value Metric Analyst (`value-metric-selection`) |
 | **Price level** | The rate per unit, set against what buyers can compare | Keeps deals inside the range procurement already accepts | $90 to $150 per 1,000 runs, inside a market range of $80 to $150 | Competitor Scout (`competitive-pricing-teardown`) |
 | **Packaging** | How seats, a platform fee and usage combine into tiers | Gives buyers a fixed budget line with usage included and a clear path to upgrade | Three tiers plus $600 seats. Overage drops by tier | Packaging Architect (`usage-based-packaging`) |
-| **Guardrails** | Rules that limit how much any one customer's price can change | Protects renewals and trust while customers move | 15% cap, every contract honored, discounts kept. Largest increase falls from 41% to 15% | Contract Analyst, Migration Simulator (`contract-constraints-review`, `migration-and-grandfathering`) |
+| **Guardrails** | Rules that limit how much any one customer's price can change | Protects renewals and trust while customers move | 15% cap, every contract honored, discounts kept. Largest price increase at today's usage falls from 41% to 15% | Contract Analyst, Migration Simulator (`contract-constraints-review`, `migration-and-grandfathering`) |
 | **Sales motion** | The order customers move in and what sales needs to sell it | Puts low-risk renewals first so the team learns before large accounts renew | Three waves over 18 months, 120 day notice, executive calls for increases above 10% | Renewal Red Team, Rollout Planner (`procurement-objections`, `rollout-planning`) |
 
 ## 6. How it works
 
 Click **Watch the agents work** and the run plays out on one board:
 
-1. **Live scorecard.** The four goals from the brief sit at the top: retention above 100%, no increase above 15%, $0 revenue at risk and every contract honored. Each time an agent tests a pricing model, the scorecard updates. The first draft meets 1 of 4 goals. The final model meets all 4.
+1. **Live scorecard.** The four goals from the brief sit at the top: retention above 100%, no price increase above 15% at today's usage, $0 revenue at risk and contract price caps applied. "At risk" only counts price increases of 20% or more, so a 15% cap makes it $0 by definition. Each time an agent tests a pricing model, the scorecard updates. The first draft meets 1 of 4 goals. The final model meets all 4.
 2. **Agent cards.** Each agent says in plain words what it is doing, then shows its result.
 3. **The recommendation.** The five levers fill in as agents finish, ending with the recommendation to the pricing committee and links to the memo, the simulator and the customer objections.
 
@@ -121,8 +123,9 @@ flowchart LR
 |---|---:|---:|
 | Revenue retention | 81% | 120% |
 | Next year revenue | $9.1M | $13.4M |
-| Largest increase at renewal | n/a | 15%, capped |
-| Revenue at risk | n/a | $0 |
+| Largest price increase, at today's usage | n/a | 15%, capped |
+| Largest full bill increase, with usage growth | n/a | 86.5% |
+| Customers paying over 15% more, with usage growth | n/a | 23 of 36 |
 
 The results section of the app includes:
 
@@ -156,7 +159,7 @@ npm run dev
 
 Open http://localhost:3000 and click **Run the agents**.
 
-- **Replay** (default) plays back a recorded run with the real timing of the parallel agents. Every number comes from the real engine.
+- **Replay** (default) plays a scripted walkthrough. The agents' choices and wording are written by hand, and the figures come from the pricing engine. No model is called.
 - **Live** runs the agents on the Claude API (`claude-opus-5-5` with tool use). Copy `.env.example` to `.env.local` and add an `ANTHROPIC_API_KEY`, and a Live toggle appears. Live mode only works on localhost unless you set `ALLOW_PUBLIC_LIVE=1`.
 
 ## Project structure
@@ -167,7 +170,7 @@ src/lib/data.ts         Synthetic customers, contracts and competitors
 src/lib/pricing.ts      Pricing engine shared by agents and UI
 src/lib/analytics.ts    Value metric, contract and renewal analysis
 src/lib/agents/         Tool definitions, agent loop, phase orchestration
-src/lib/demo.ts         Recorded replay of a full run
+src/lib/demo.ts         Scripted walkthrough of a full run
 src/components/         Case study, agent board, charts, simulator, use cases
 src/app/api/            Server-sent events for live and replay runs
 ```

@@ -6,7 +6,8 @@
     "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "bill-check": "node scripts/bill-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

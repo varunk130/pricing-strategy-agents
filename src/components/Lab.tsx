@@ -22,7 +22,7 @@ import { Memo, RedTeam, Research, Rollout } from "./Results";
 import type { ResultTab } from "./RunOutcome";
 
 const DEFAULT_GOAL =
-  "Stop losing revenue as seat counts fall. No customer pays more than 15% extra at their next renewal, and every contract is honored.";
+  "Stop losing revenue as seat counts fall. No price rises more than 15% at today's usage, and every contract price cap is applied.";
 
 export type TimedEvent = RunEvent & { at: number };
 
