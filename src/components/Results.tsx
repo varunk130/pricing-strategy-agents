@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -131,13 +132,31 @@ export function Rollout({ ro }: { ro?: RolloutOutput }) {
 }
 
 export function Memo({ text }: { text?: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+
+  useEffect(() => {
+    if (copyState === "idle") return;
+    const timer = setTimeout(() => setCopyState("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [copyState]);
+
   if (!text) return <Waiting />;
   const clean = plain(text);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(clean);
+      setCopyState("copied");
+    } catch {
+      setCopyState("failed");
+    }
+  }
+
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-        <button className="btn" onClick={() => navigator.clipboard.writeText(clean)}>
-          Copy memo
+        <button className="btn" onClick={copy} aria-live="polite">
+          {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy memo"}
         </button>
       </div>
       <article className="memo">
